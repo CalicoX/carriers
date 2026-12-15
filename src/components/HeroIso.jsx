@@ -3,7 +3,7 @@
    depth comes from restrained shadows rather than blurred background objects. */
 import { SoftDefs, Text, Pill, Button, Card, Badge, Dot, Dotted, Check, Node, SOFT } from './soft.jsx';
 
-const boxGlyph = <path d="M-6-3l6-3.5 6 3.5v7l-6 3.5-6-3.5zM-6-3l6 3.5 6-3.5M0 .5v10" />;
+import { Package, Plane, Search } from 'lucide-react';
 
 function Carrier({ cx, cy, r = 16, file }) {
   return (
@@ -34,7 +34,7 @@ export default function HeroIso() {
       <g className="hero-enter hero-enter-main">
         <Card x={142} y={54} w={356} h={382} r={14} accent>
           <Badge x={164} y={76} size={26}>
-            {boxGlyph}
+            <Package x={-9} y={-9} size={18} color="white" />
           </Badge>
           <Text x={198} y={89} size={13} weight={700}>17TRACK</Text>
           <Text x={198} y={103} size={9} fill={SOFT.muted}>Carrier network workspace</Text>
@@ -42,10 +42,7 @@ export default function HeroIso() {
 
           <Card x={164} y={118} w={312} h={36} r={8}>
             <circle cx={180} cy={136} r={8} fill="#eef3fb" />
-            <g transform="translate(180 136)" fill="none" stroke="#6b7a96" strokeWidth="1.2" strokeLinecap="round">
-              <circle cx="-0.8" cy="-0.8" r="2.8" />
-              <path d="M1.3 1.3l2.3 2.3" />
-            </g>
+            <Search x={175} y={131} size={10} color="#6b7a96" strokeWidth={2.5} />
             <Text x={196} y={139.5} size={10.5} fill="#3b4a66">9400 1112 3456 7890</Text>
             <Button x={408} y={126} w={56} h={20} label="Track" size={9} />
           </Card>
@@ -63,22 +60,22 @@ export default function HeroIso() {
           <Node x={190} y={284} r={4} />
           <Node x={450} y={284} r={4} />
           <circle cx={320} cy={284} r={12} fill="#fff" />
-          <path d="M311 286L330 278L323 293L319 286L313 290Z" fill="#6d8fe6" strokeLinejoin="round" />
+          <Plane x={312} y={276} size={16} color="#5683e5" />
           <Text x={180} y={306} size={8.5} fill={SOFT.muted}>JFK · 08:10</Text>
           <Text x={460} y={306} size={8.5} fill={SOFT.muted} anchor="end">CDG · 14:32</Text>
 
           <Text x={164} y={346} size={9.5} weight={700}>Tracking progress</Text>
           <Text x={476} y={346} size={8.5} fill={SOFT.green} anchor="end">Updated just now</Text>
           <path d="M176 372H464" stroke="#dfe7f4" strokeWidth="2" strokeLinecap="round" />
-          <path d="M176 372H368" stroke="url(#glow-grad)" strokeWidth="2" strokeLinecap="round" />
+          <path d="M176 372H272" stroke="url(#glow-grad)" strokeWidth="2" strokeLinecap="round" />
           <Check x={176} y={372} r={6} />
           <Dot cx={272} cy={372} r={4} />
-          <Dot cx={368} cy={372} r={4} />
+          <circle cx={368} cy={372} r={4} fill="#cfd8e8" />
           <circle cx={464} cy={372} r={4} fill="#cfd8e8" />
-          <Text x={176} y={400} size={8.5} fill={SOFT.muted} anchor="middle">Picked up</Text>
-          <Text x={272} y={400} size={8.5} fill={SOFT.muted} anchor="middle">Departed</Text>
-          <Text x={368} y={400} size={8.5} weight={600} fill={SOFT.blue} anchor="middle">In transit</Text>
-          <Text x={464} y={400} size={8.5} fill={SOFT.muted} anchor="middle">Delivery</Text>
+          <Text x={176} y={400} size={8.5} fill={SOFT.muted} anchor="middle">Info received</Text>
+          <Text x={272} y={400} size={8.5} weight={600} fill={SOFT.blue} anchor="middle">In transit</Text>
+          <Text x={368} y={400} size={8.5} fill={SOFT.muted} anchor="middle">Pick up</Text>
+          <Text x={464} y={400} size={8.5} fill={SOFT.muted} anchor="middle">Delivered</Text>
         </Card>
       </g>
 

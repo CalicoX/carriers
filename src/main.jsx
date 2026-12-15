@@ -1,3 +1,6 @@
+import { ArrowUpRight, Check, ChevronDown, Upload, X } from 'lucide-react';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
@@ -5,7 +8,7 @@ import './chrome.css';
 import Topbar from './components/Topbar.jsx';
 import Footer from './components/Footer.jsx';
 import HeroIso from './components/HeroIso.jsx';
-import BenefitArt from './components/BenefitArt.jsx';
+import BenefitArt, { BenefitMaterials } from './components/BenefitArt.jsx';
 import GlassIcon from './components/GlassIcon.jsx';
 import GlobeBackdrop from './components/GlobeBackdrop.jsx';
 import DotWave from './components/DotWave.jsx';
@@ -194,7 +197,7 @@ function Hero() {
           </p>
           <div className="hero-actions">
             <button className="btn" type="button" onClick={goForm}>
-              Join 17TRACK for Free <span className="arrow" aria-hidden="true">↗</span>
+              Join 17TRACK for Free <ArrowUpRight size={15} aria-hidden="true" />
             </button>
             <a className="link-arrow" href="#process">
               See how onboarding works <span aria-hidden="true">↓</span>
@@ -233,7 +236,7 @@ function Application() {
         <p>Should you have any questions, please reach out to our Logistics Partnership Team via email:</p>
         <a href="mailto:jimmy@17track.net">jimmy@17track.net</a>
         <button className="btn" type="button" onClick={goForm}>
-          Join 17TRACK for Free <span className="arrow" aria-hidden="true">↗</span>
+          Join 17TRACK for Free <ArrowUpRight size={15} aria-hidden="true" />
         </button>
       </div>
     </section>
@@ -243,6 +246,7 @@ function Application() {
 function Benefits() {
   return (
     <section className="section" id="benefits">
+      <BenefitMaterials />
       <div className="section-head">
         <h2>
           An open ecosystem,
@@ -500,7 +504,7 @@ function CarrierBand() {
             target="_blank"
             rel="noreferrer"
           >
-            View all carriers <span className="arrow" aria-hidden="true">↗</span>
+            View all carriers <ArrowUpRight size={15} aria-hidden="true" />
           </a>
           <span className="visually-hidden">Carriers shown: {spots.map((spot) => carrierName[spot.file]).join(', ')}</span>
         </div>
@@ -533,7 +537,7 @@ function Contact() {
             <strong>jimmy@17track.net</strong>
             <span className="contact-meta">Logistics Partnership Team</span>
           </span>
-          <span className="contact-go" aria-hidden="true">↗</span>
+          <span className="contact-go" aria-hidden="true"><ArrowUpRight size={18} /></span>
         </a>
         <a
           className="contact-card"
@@ -551,7 +555,7 @@ function Contact() {
             <strong>Online application help</strong>
             <span className="contact-meta">We reply after you submit</span>
           </span>
-          <span className="contact-go" aria-hidden="true">↗</span>
+          <span className="contact-go" aria-hidden="true"><ArrowUpRight size={18} /></span>
         </a>
       </div>
     </section>
@@ -573,7 +577,7 @@ function Cta() {
         </p>
         <div className="cta-actions">
           <button className="btn btn-light" type="button" onClick={goForm}>
-            Join 17TRACK for Free <span className="arrow" aria-hidden="true">↗</span>
+            Join 17TRACK for Free <ArrowUpRight size={15} aria-hidden="true" />
           </button>
           <a className="cta-email" href="mailto:jimmy@17track.net">
             jimmy@17track.net
@@ -649,27 +653,29 @@ const COUNTRY_OPTIONS = [
 
 const MAX_FILE = 10 * 1024 * 1024;
 
-function Field({ label, required, hint, error, full, children }) {
+function Field({ label, required, hint, error, full, children, htmlFor }) {
+  const Wrapper = htmlFor ? 'div' : 'label';
+  const Label = htmlFor ? 'label' : 'span';
   return (
-    <label className={`field${full ? ' field-full' : ''}${error ? ' invalid' : ''}`}>
-      <span className="label">
+    <Wrapper className={`field${full ? ' field-full' : ''}${error ? ' invalid' : ''}`}>
+      <Label className="label" htmlFor={htmlFor}>
         {label}
         {required && <b aria-hidden="true">*</b>}
-      </span>
+      </Label>
       {children}
       {hint && <small className="hint">{hint}</small>}
       {error && <em className="error">{error}</em>}
-    </label>
+    </Wrapper>
   );
 }
 
-function FileUpload({ value, onChange, accept }) {
+function FileUpload({ label, value, onChange, accept, alternative }) {
   const [dragging, setDragging] = useState(false);
   const fileSize = value
     ? value.size >= 1024 * 1024
       ? `${(value.size / (1024 * 1024)).toFixed(1)} MB`
       : `${Math.max(1, Math.ceil(value.size / 1024))} KB`
-    : 'Maximum file size: 10 MB';
+    : 'Up to 10 MB';
 
   return (
     <div
@@ -689,23 +695,98 @@ function FileUpload({ value, onChange, accept }) {
       <input
         className="file-upload-input"
         type="file"
+        aria-label={label}
         accept={accept}
         onChange={(event) => onChange(event.target.files?.[0] || null)}
       />
       <span className="file-upload-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 16V4M7.5 8.5 12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14" />
-        </svg>
+        <Upload strokeWidth={1.8} aria-hidden="true" />
       </span>
       <span className="file-upload-copy">
-        <b title={value?.name}>{value ? value.name : 'Drop a file here or browse'}</b>
+        <b title={value?.name}>{value ? value.name : alternative ? 'Or drop a file here' : 'Drop a file here'}</b>
         <small>{fileSize}</small>
       </span>
-      <span className="file-upload-action">{value ? 'Replace' : 'Choose file'}</span>
+      <span className="file-upload-action">
+        {value ? 'Replace' : alternative ? <><span className="upload-or">Or </span>choose file</> : 'Choose file'}
+      </span>
     </div>
   );
 }
+
+const formSections = ['Basic information', 'Tracking page details', 'Integration details'];
+const scrollOptions = { autoRaf: true, lerp: 0.12 };
+
+function FormNav({ scrollRef }) {
+  const [active, setActive] = useState(0);
+  const scroller = useRef(null);
+
+  useEffect(() => {
+    const page = scrollRef.current;
+    const lenis = new Lenis({
+      ...scrollOptions,
+      wrapper: page,
+      content: page.querySelector('.application-form'),
+      allowNestedScroll: true
+    });
+    scroller.current = lenis;
+    const headings = [...page.querySelectorAll('.form-section-head')];
+    const sync = () => {
+      // Keep the clicked section selected while passing intermediate headings.
+      if (lenis.isScrolling === 'smooth' && lenis.userData.anchor) return;
+      const marker = page.getBoundingClientRect().top + Math.min(140, page.clientHeight * 0.2);
+      const atEnd = page.scrollTop + page.clientHeight >= page.scrollHeight - 1;
+      const index = headings.findLastIndex((heading) => heading.getBoundingClientRect().top <= marker);
+      setActive(atEnd ? headings.length - 1 : Math.max(0, index));
+    };
+    const observer = new ResizeObserver(sync);
+    observer.observe(page);
+    headings.forEach((heading) => observer.observe(heading.parentElement));
+    page.addEventListener('scroll', sync);
+    return () => {
+      lenis.destroy();
+      scroller.current = null;
+      observer.disconnect();
+      page.removeEventListener('scroll', sync);
+    };
+  }, [scrollRef]);
+
+  const jump = (event, index) => {
+    // Keep the landing page's fragment intact while navigating inside the dialog.
+    event.preventDefault();
+    setActive(index);
+    const heading = scrollRef.current.querySelector(event.currentTarget.hash);
+    heading.focus({ preventScroll: true });
+    scroller.current.scrollTo(heading, { duration: 0.6, userData: { anchor: true } });
+  };
+
+  return (
+    <nav className="form-nav" aria-label="Application sections">
+      {formSections.map((title, index) => (
+        <a
+          key={title}
+          href={`#application-section-${index}`}
+          aria-current={active === index ? 'location' : undefined}
+          onClick={(event) => jump(event, index)}
+        >
+          <span className="num" aria-hidden="true">0{index + 1}</span>
+          {title}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+function FormHeading({ index }) {
+  return (
+    <h2 className="form-section-head" id={`application-section-${index}`} tabIndex={-1}>
+      <span className="num" aria-hidden="true">0{index + 1}</span>
+      {formSections[index]}
+    </h2>
+  );
+}
+
 function ApplyForm({ onClose, onSubmitted }) {
+  const scrollRef = useRef(null);
   const [data, setData] = useState(initial);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
@@ -801,7 +882,7 @@ function ApplyForm({ onClose, onSubmitted }) {
   if (submitted) {
     return (
       <main className="success-page">
-        <div className="success-icon">✓</div>
+        <div className="success-icon"><Check size={30} aria-hidden="true" /></div>
         <h1 id="application-title">Your materials are in review</h1>
         <p>
           Thanks for applying to join 17TRACK. Our Logistics Partnership Team will review your submission and
@@ -811,46 +892,27 @@ function ApplyForm({ onClose, onSubmitted }) {
           jimmy@17track.net
         </a>
         <button className="btn" type="button" onClick={onClose}>
-          Close <span className="arrow" aria-hidden="true">↗</span>
+          Close <ArrowUpRight size={15} aria-hidden="true" />
         </button>
       </main>
     );
   }
 
   return (
-    <main className="form-page">
+    <div className="form-page" ref={scrollRef}>
       <aside className="form-intro">
-        <img className="form-brand" src="/assets/logo-17track.svg" alt="17TRACK" width="130" height="20" />
-        <h1 id="application-title">
-            Carrier Information
-            <em>Collection Form</em>
-          </h1>
-          <p>
-            This form is used for collecting carrier information for integration purposes. Fields marked * are
-            required.
-          </p>
-          <div className="form-note">
-            <b>Before you submit</b>
-            <span>
-              Have your company website, logo, at least 3 valid tracking numbers, API documentation and credentials
-              ready.
-            </span>
-          </div>
-        </aside>
+        <h1 id="application-title">Carrier Information <em>Collection Form</em></h1>
+        <FormNav scrollRef={scrollRef} />
+        <p className="form-note">
+          <b>Before you start</b> Have your website URL, logo, 3 valid tracking numbers, API documentation and credentials ready.
+        </p>
+      </aside>
 
-        <form className="application-form" onSubmit={submit} noValidate>
-          <div className="form-meta">
-            <span>Application materials</span>
-            <b>3 sections</b>
-          </div>
-
+      <form className="application-form" onSubmit={submit} noValidate>
           <fieldset className="form-section">
-            <div className="form-section-head">
-              <span className="num">01</span>
-              <h2>Basic Information</h2>
-            </div>
+            <FormHeading index={0} />
             <div className="field-grid">
-              <Field label="Registered Company Name (Legal Name)" required error={errors.company}>
+              <Field label="Legal Company Name" required error={errors.company}>
                 <input
                   maxLength="200"
                   value={data.company}
@@ -867,14 +929,17 @@ function ApplyForm({ onClose, onSubmitted }) {
                 />
               </Field>
               <Field label="Country / Region" required error={errors.country}>
-                <select value={data.country} onChange={(e) => update('country', e.target.value)}>
-                  <option value="">Select country or region</option>
-                  {COUNTRY_OPTIONS.map((name) => (
-                    <option key={name} value={name}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
+                <span className="country-select">
+                  <select value={data.country} onChange={(e) => update('country', e.target.value)}>
+                    <option value="">Select country or region</option>
+                    {COUNTRY_OPTIONS.map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={16} aria-hidden="true" />
+                </span>
               </Field>
               <Field
                 label="Registered Number"
@@ -901,10 +966,7 @@ function ApplyForm({ onClose, onSubmitted }) {
           </fieldset>
 
           <fieldset className="form-section">
-            <div className="form-section-head">
-              <span className="num">02</span>
-              <h2>Information to be displayed on the tracking page</h2>
-            </div>
+            <FormHeading index={1} />
             <div className="field-grid">
               <Field label="Service Phone">
                 <input
@@ -938,10 +1000,7 @@ function ApplyForm({ onClose, onSubmitted }) {
           </fieldset>
 
           <fieldset className="form-section">
-            <div className="form-section-head">
-              <span className="num">03</span>
-              <h2>Information to be used for integration purpose</h2>
-            </div>
+            <FormHeading index={2} />
             <div className="field-grid">
               <Field
                 label="Company Website URL"
@@ -962,8 +1021,9 @@ function ApplyForm({ onClose, onSubmitted }) {
                   placeholder="https://www.company.com/track"
                 />
               </Field>
-              <Field label="Carrier Logo" required hint="png, jpg, etc. can be attached. Up to 10 MB." error={errors.logo}>
+              <Field label="Carrier Logo" required full hint="PNG, JPG or WebP" error={errors.logo}>
                 <FileUpload
+                  label="Upload carrier logo"
                   value={data.logo}
                   accept="image/png,image/jpeg,image/webp"
                   onChange={(file) => update('logo', file)}
@@ -972,7 +1032,8 @@ function ApplyForm({ onClose, onSubmitted }) {
               <Field
                 label="Valid Tracking Numbers"
                 required
-                hint="Case-sensitive tracking numbers are not accepted. At least 3. Values are normalized to uppercase."
+                full
+                hint="Enter 3 unique tracking numbers. Letters are converted to uppercase."
                 error={errors.trackings}
               >
                 <div className="tracking-list">
@@ -999,22 +1060,26 @@ function ApplyForm({ onClose, onSubmitted }) {
               </Field>
               <Field
                 label="API Documentation"
+                htmlFor="api-docs-url"
                 required
-                hint="Accessible link or attachment. Up to 10 MB."
+                full
                 error={errors.apiDocs}
               >
                 <input
+                  id="api-docs-url"
                   value={data.apiDocs}
                   onChange={(e) => update('apiDocs', e.target.value)}
                   placeholder="https://docs.company.com/api"
                 />
                 <FileUpload
+                  alternative
+                  label="Upload API documentation"
                   value={data.apiDocsFile}
                   accept=".pdf,.doc,.docx,.txt"
                   onChange={(file) => update('apiDocsFile', file)}
                 />
               </Field>
-              <Field label="Please provide Credentials (API Key)" required error={errors.apiKey}>
+              <Field label="API Key" required full error={errors.apiKey}>
                 <input
                   value={data.apiKey}
                   onChange={(e) => update('apiKey', e.target.value)}
@@ -1022,24 +1087,29 @@ function ApplyForm({ onClose, onSubmitted }) {
                 />
               </Field>
               <Field
-                label="Please describe the logistics status (code) or provide attachment(s)"
+                label="Logistics Status Codes"
+                htmlFor="logistics-status-codes"
                 required
-                hint="Example: 0001 >> picked up. Up to 10 MB per file."
+                full
                 error={errors.status}
               >
                 <textarea
+                  id="logistics-status-codes"
                   value={data.status}
                   onChange={(e) => update('status', e.target.value)}
-                  placeholder="Describe your status codes"
+                  placeholder="Describe your codes, e.g. 0001: picked up"
                 />
                 <FileUpload
+                  alternative
+                  label="Upload logistics status codes"
                   value={data.statusFile}
                   accept=".pdf,.doc,.docx,.txt,.xlsx,.csv"
                   onChange={(file) => update('statusFile', file)}
                 />
               </Field>
               <Field
-                label="Sandbox and Production Environments"
+                label="Sandbox and Production"
+                full
                 hint="If the environments are distinguished between sandbox and production, describe them in detail. No more than 2,000 characters."
                 error={errors.environments}
               >
@@ -1062,11 +1132,14 @@ function ApplyForm({ onClose, onSubmitted }) {
                     ['serviceType', 'Service type']
                   ].map(([key, label]) => (
                     <label className={`check${data[key] === 'yes' ? ' on' : ''}`} key={key}>
-                      <input
-                        type="checkbox"
-                        checked={data[key] === 'yes'}
-                        onChange={(e) => update(key, e.target.checked ? 'yes' : '')}
-                      />
+                      <span className="check-mark">
+                        <input
+                          type="checkbox"
+                          checked={data[key] === 'yes'}
+                          onChange={(e) => update(key, e.target.checked ? 'yes' : '')}
+                        />
+                        <Check size={14} strokeWidth={3} aria-hidden="true" />
+                      </span>
                       {label}
                     </label>
                   ))}
@@ -1104,11 +1177,11 @@ function ApplyForm({ onClose, onSubmitted }) {
           <div className="form-submit">
             <span>By submitting, you agree that 17TRACK may contact you about this application.</span>
             <button className="btn" type="submit">
-              Submit Application <span className="arrow" aria-hidden="true">↗</span>
+              Submit Application <ArrowUpRight size={15} aria-hidden="true" />
             </button>
           </div>
-        </form>
-    </main>
+      </form>
+    </div>
   );
 }
 
@@ -1129,7 +1202,7 @@ function ApplicationModal({ onClose }) {
       }
       if (event.key !== 'Tab') return;
       const focusable = [...dialog.current.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
-        .filter((element) => !element.disabled);
+        .filter((element) => !element.disabled && element.getClientRects().length);
       if (!focusable.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -1169,9 +1242,13 @@ function ApplicationModal({ onClose }) {
         aria-labelledby="application-title"
         tabIndex={-1}
       >
-        <button className="application-modal-close" type="button" onClick={onClose} aria-label="Close application form">
-          ×
-        </button>
+        <div className="application-toolbar">
+          <img className="form-brand" src="/assets/logo-17track.svg" alt="17TRACK" width="130" height="20" />
+          <span className="form-required"><b>*</b> Required fields</span>
+          <button className="application-modal-close" type="button" onClick={onClose} aria-label="Close application form">
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
         <ApplyForm
           onClose={onClose}
           onSubmitted={() => {
@@ -1184,6 +1261,26 @@ function ApplicationModal({ onClose }) {
 }
 function App() {
   const [isApply, setIsApply] = useState(() => window.location.hash === '#apply');
+
+  useEffect(() => {
+    if (isApply) return;
+    const lenis = new Lenis(scrollOptions);
+    const followAnchor = (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a[href^="#"]');
+      if (!link?.hash) return;
+      const target = document.getElementById(link.hash.slice(1));
+      if (!target) return;
+      event.preventDefault();
+      if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+      lenis.scrollTo(target, { duration: 0.95 });
+    };
+    document.addEventListener('click', followAnchor);
+    return () => {
+      document.removeEventListener('click', followAnchor);
+      lenis.destroy();
+    };
+  }, [isApply]);
 
   useEffect(() => {
     const open = () => setIsApply(true);

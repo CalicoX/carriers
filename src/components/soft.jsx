@@ -1,3 +1,5 @@
+import { Check as CheckIcon } from 'lucide-react';
+
 /* Soft-UI pieces shared by the bento and hero illustrations: frosted panels and
    pills with large diffuse shadows, gradient badges, a gauge, dotted connectors.
    Nothing carries an outline; depth comes from shadow and colour alone.
@@ -180,11 +182,11 @@ export function Pill({ x, y, w, label, dot, size = 9.5, weight = 600, fill = '#f
 }
 
 /* Solid button pill, top-left corner at (x, y). */
-export function Button({ x, y, w, h = 16, label, size = 8.5 }) {
+export function Button({ x, y, w, h = 16, label, size = 8.5, grad = 'btn-grad' }) {
   return (
     <g>
       <g filter="url(#btn-shadow)">
-        <rect x={x} y={y} width={w} height={h} rx={h / 2} fill="url(#btn-grad)" />
+        <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={`url(#${grad})`} />
       </g>
       <Text x={x + w / 2} y={y + h / 2 + 2.9} size={size} weight={700} anchor="middle" fill="#fff">
         {label}
@@ -276,13 +278,14 @@ export function Gauge({ cx, cy, r = 46, value = 0.99, big, label }) {
         );
       })}
       <path d={arc(tx, ty, 1)} fill="none" stroke="#e4eaf5" strokeWidth="9" strokeLinecap="round" />
-      <path d={arc(ex, ey, 240 * value > 180 ? 1 : 0)} fill="none" stroke="url(#glow-grad)" strokeWidth="9" strokeLinecap="round" />
-      <circle cx={cx} cy={cy} r={r - 12} fill="#fff" opacity="0.72" />
+      <path d={arc(ex, ey, 240 * value > 180 ? 1 : 0)} fill="none" stroke="url(#benefit-blue)" strokeWidth="9" strokeLinecap="round" />
+      <circle cx={ex} cy={ey} r="2.5" fill="#fff" />
+      <circle cx={cx} cy={cy} r={r - 10} fill="url(#benefit-face)" stroke="#fff" filter="url(#soft-shadow)" />
       <Text x={cx} y={cy + 7} size={20} weight={700} anchor="middle">
         {big}
       </Text>
       {label && (
-        <Text x={cx} y={cy + 30} size={9} fill={SOFT.muted} anchor="middle">
+        <Text x={cx} y={cy + r + 5} size={9} fill={SOFT.muted} anchor="middle">
           {label}
         </Text>
       )}
@@ -343,7 +346,7 @@ export function Check({ x, y, r = 7, color = SOFT.green }) {
   return (
     <g>
       <circle cx={x} cy={y} r={r} fill={color} />
-      <path d={`M${x - 3.2} ${y}l2.2 2.3 4.2-4.6`} fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <CheckIcon x={x - r * 0.7} y={y - r * 0.7} size={r * 1.4} color="white" strokeWidth={3.5} />
     </g>
   );
 }
